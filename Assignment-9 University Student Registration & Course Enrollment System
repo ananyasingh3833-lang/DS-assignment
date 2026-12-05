@@ -1,0 +1,136 @@
+#include <iostream>
+using namespace std;
+
+const int SIZE = 10;
+
+// Student Node
+class Student
+{
+public:
+    int rollNo;
+    string name;
+    string course;
+    Student* next;
+
+    Student(int r, string n, string c)
+    {
+        rollNo = r;
+        name = n;
+        course = c;
+        next = NULL;
+    }
+};
+
+// Hash Table
+Student* hashTable[SIZE] = {NULL};
+
+// Hash Function
+int hashFunction(int rollNo)
+{
+    return rollNo % SIZE;
+}
+
+// Register Student
+void addStudent(int rollNo, string name, string course)
+{
+    int index = hashFunction(rollNo);
+
+    Student* newStudent = new Student(rollNo, name, course);
+
+    newStudent->next = hashTable[index];
+    hashTable[index] = newStudent;
+
+    cout << "Student Registered Successfully!\n";
+}
+
+// Search Student
+void searchStudent(int rollNo)
+{
+    int index = hashFunction(rollNo);
+
+    Student* temp = hashTable[index];
+
+    while (temp != NULL)
+    {
+        if (temp->rollNo == rollNo)
+        {
+            cout << "\nStudent Found\n";
+            cout << "Roll No: " << temp->rollNo << endl;
+            cout << "Name: " << temp->name << endl;
+            cout << "Course: " << temp->course << endl;
+            return;
+        }
+
+        temp = temp->next;
+    }
+
+    cout << "\nStudent Not Found\n";
+}
+
+// Delete Student
+void deleteStudent(int rollNo)
+{
+    int index = hashFunction(rollNo);
+
+    Student *temp = hashTable[index];
+    Student *prev = NULL;
+
+    while (temp != NULL)
+    {
+        if (temp->rollNo == rollNo)
+        {
+            if (prev == NULL)
+                hashTable[index] = temp->next;
+            else
+                prev->next = temp->next;
+
+            delete temp;
+
+            cout << "Student Record Deleted!\n";
+            return;
+        }
+
+        prev = temp;
+        temp = temp->next;
+    }
+
+    cout << "Student Not Found!\n";
+}
+
+// Display All Students
+void displayStudents()
+{
+    cout << "\nStudent Records:\n";
+
+    for (int i = 0; i < SIZE; i++)
+    {
+        Student* temp = hashTable[i];
+
+        while (temp != NULL)
+        {
+            cout << "Roll No: " << temp->rollNo
+                 << "  Name: " << temp->name
+                 << "  Course: " << temp->course
+                 << endl;
+
+            temp = temp->next;
+        }
+    }
+}
+
+int main()
+{
+    addStudent(101, "Amit", "CSE");
+    addStudent(102, "Riya", "IT");
+    addStudent(111, "Karan", "CSE");
+
+    displayStudents();
+
+    searchStudent(102);
+
+    deleteStudent(111);
+
+    displayStudents();
+
+    return 0;
+}
